@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Verbal Mastery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --ink: #1a1523;
+            --paper: #faf8f4;
+            --paper2: #f2efe8;
+            --paper3: #e8e3d8;
+            --gold: #c9973a;
+            --gold-light: #f5e6c8;
+            --gold-dark: #9a7020;
+            --emerald: #2d6b4e;
+            --emerald-light: #d4ede1;
+            --ruby: #a33030;
+            --ruby-light: #fde8e8;
+            --indigo: #3a3580;
+            --indigo-light: #e8e7f5;
+            --slate: #6b6577;
+            --border: rgba(26,21,35,0.12);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Background texture */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(201,151,58,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(58,53,128,0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 60% 80%, rgba(45,107,78,0.07) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .shell {
+            width: 96vw;
+            max-width: 1100px;
+            height: 94vh;
+            background: var(--paper);
+            border-radius: 24px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+        }
+
+        /* ===== SPLASH ===== */
+        #screen-splash {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            text-align: center;
+            background: var(--paper);
+            position: relative;
+        }
+
+        .splash-ornament {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            letter-spacing: 0.2em;
+            color: var(--gold);
+            opacity: 0.6;
+        }
+
+        .splash-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 6vw, 5.5rem);
+            font-weight: 900;
+            color: var(--ink);
+            line-height: 1;
+            letter-spacing: -0.02em;
+        }
+
+        .splash-title em {
+            font-style: italic;
+            color: var(--gold);
+        }
+
+        .splash-sub {
+            margin-top: 1rem;
+            font-size: 1.1rem;
+            color: var(--slate);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .splash-divider {
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 2rem auto;
+        }
+
+        .splash-meta {
+            display: flex;
+            gap: 2.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .splash-stat {
+            text-align: center;
+        }
+        .splash-stat-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--indigo);
+        }
+        .splash-stat-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--slate);
+            margin-top: 2px;
+        }
+
+        .btn-primary {
+            background: var(--ink);
+            color: var(--paper);
+            border: none;
+            padding: 1.1rem 3.5rem;
+            border-radius: 50px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+            box-shadow: 0 6px 20px rgba(26,21,35,0.25);
+        }
+        .btn-primary:hover { background: var(--indigo); box-shadow: 0 8px 28px rgba(58,53,128,0.35); transform: translateY(-2px); }
+        .btn-primary:active { transform: scale(0.98); }
+
+        /* ===== HUD ===== */
+        .hud {
+            display: flex;
+            align-items: center;
+            padding: 0.85rem 1.75rem;
+            background: var(--ink);
+            color: var(--paper);
+            gap: 1rem;
+        }
+
+        .hud-section {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: rgba(250,248,244,0.4);
+            flex: 1;
+            text-align: center;
+        }
+
+        .hud-streak {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .streak-flame { font-size: 1.3rem; }
+        .streak-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gold);
+            min-width: 2ch;
+        }
+
+        .hud-counter {
+            font-size: 0.85rem;
+            color: rgba(250,248,244,0.5);
+            font-weight: 500;
+        }
+
+        .progress-track {
+            height: 3px;
+            background: rgba(255,255,255,0.08);
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--emerald), var(--gold));
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ===== QUIZ AREA ===== */
+        #screen-quiz {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .quiz-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem 2.5rem;
+            gap: 1.5rem;
+            overflow: auto;
+        }
+
+        .q-tag {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: var(--gold-dark);
+            background: var(--gold-light);
+            padding: 0.35rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+
+        .q-instruction {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--slate);
+            text-align: center;
+            max-width: 700px;
+            font-weight: 500;
+        }
+
+        .q-text {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+            font-weight: 700;
+            color: var(--ink);
+            text-align: center;
+            max-width: 750px;
+            line-height: 1.25;
+        }
+
+        /* Choice grid */
+        .choices-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            width: 100%;
+            max-width: 780px;
+        }
+
+        .choice-btn {
+            background: var(--paper2);
+            border: 1.5px solid var(--border);
+            padding: 1.1rem 1.5rem;
+            border-radius: 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--ink);
+            cursor: pointer;
+            transition: all 0.18s;
+            text-align: center;
+        }
+        .choice-btn:hover { background: var(--indigo-light); border-color: var(--indigo); color: var(--indigo); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(58,53,128,0.12); }
+        .choice-btn:active { transform: scale(0.98); }
+
+        /* Two-group */
+        .two-group {
+            display: flex;
+            gap: 2rem;
+            width: 100%;
+            max-width: 820px;
+        }
+        .group-panel {
+            flex: 1;
+        }
+        .group-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: var(--slate);
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 0.6rem;
+        }
+        .group-btns { display: flex; flex-direction: column; gap: 0.5rem; }
+        .group-btn {
+            background: var(--paper2);
+            border: 1.5px solid var(--border);
+            padding: 0.85rem 1.25rem;
+            border-radius: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--ink);
+            cursor: pointer;
+            transition: all 0.18s;
+            text-align: center;
+        }
+        .group-btn:hover { background: var(--indigo-light); border-color: var(--indigo); }
+        .group-btn.selected { background: var(--indigo); border-color: var(--indigo); color: white; box-shadow: 0 4px 14px rgba(58,53,128,0.3); }
+
+        /* Typing */
+        .typing-area { width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+        .hint-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: var(--slate);
+            letter-spacing: 0.25em;
+            font-weight: 700;
+        }
+        .type-input {
+            width: 100%;
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            padding: 0.85rem 1.5rem;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            background: var(--paper2);
+            color: var(--ink);
+            letter-spacing: 0.1em;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .type-input:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 4px rgba(58,53,128,0.1); }
+        .type-hint { font-size: 0.8rem; color: var(--slate); letter-spacing: 0.08em; }
+        .btn-submit {
+            background: var(--indigo);
+            color: white;
+            border: none;
+            padding: 0.9rem 2.5rem;
+            border-radius: 50px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .btn-submit:hover { background: var(--ink); transform: translateY(-1px); }
+
+        /* ===== FEEDBACK PANEL ===== */
+        #feedback-panel {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5rem;
+            z-index: 100;
+            animation: fadeIn 0.2s ease;
+        }
+        #feedback-panel.correct { background: var(--paper); }
+        #feedback-panel.wrong { background: var(--ruby-light); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+
+        .fb-badge {
+            width: 90px; height: 90px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.8rem;
+            margin-bottom: 1.2rem;
+        }
+        .fb-badge.correct { background: var(--emerald-light); }
+        .fb-badge.wrong { background: var(--ruby-light); border: 2px solid var(--ruby); }
+
+        .fb-verdict {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+        }
+        .fb-verdict.correct { color: var(--emerald); }
+        .fb-verdict.wrong { color: var(--ruby); }
+
+        .fb-correct-answer {
+            font-size: 1rem;
+            color: var(--slate);
+            margin-bottom: 0.4rem;
+        }
+        .fb-answer-word {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 1rem;
+        }
+
+        .fb-exp {
+            font-size: 1.05rem;
+            color: var(--slate);
+            text-align: center;
+            max-width: 560px;
+            line-height: 1.7;
+            margin-bottom: 1.8rem;
+        }
+
+        .btn-continue {
+            background: var(--ink);
+            color: var(--paper);
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: 50px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .btn-continue:hover { background: var(--indigo); transform: translateY(-2px); }
+
+        /* ===== END ===== */
+        #screen-end {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            text-align: center;
+            background: var(--paper);
+        }
+        .end-crown { font-size: 4rem; margin-bottom: 1rem; }
+        .end-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 6vw, 5rem);
+            font-weight: 900;
+            color: var(--ink);
+            margin-bottom: 0.5rem;
+        }
+        .end-stats {
+            display: flex;
+            gap: 3rem;
+            margin: 2rem 0;
+        }
+        .end-stat-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+        }
+        .end-stat-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--slate); margin-top: 4px; }
+
+        /* Confetti */
+        .confetti-piece {
+            position: absolute;
+            width: 10px; height: 10px;
+            opacity: 0;
+            animation: confettiFall var(--dur, 1.2s) ease-in var(--delay, 0s) forwards;
+            pointer-events: none;
+        }
+        @keyframes confettiFall {
+            0% { transform: translate(0, -30px) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--dx), 120px) rotate(var(--rot, 360deg)); opacity: 0; }
+        }
+
+        /* Particle burst */
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: particleFly 0.7s ease-out forwards;
+        }
+        @keyframes particleFly {
+            0% { transform: translate(0,0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--px), var(--py)) scale(0); opacity: 0; }
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="shell">
+
+    <!-- SPLASH -->
+    <div id="screen-splash">
+        <div class="splash-ornament">✦ ✦ ✦</div>
+        <h1 class="splash-title">Verbal<br><em>Mastery</em></h1>
+        <p class="splash-sub">Word Skills Training</p>
+        <div class="splash-divider"></div>
+        <div class="splash-meta">
+            <div class="splash-stat">
+                <div class="splash-stat-num" id="splash-qcount">110</div>
+                <div class="splash-stat-label">Questions</div>
+            </div>
+            <div class="splash-stat">
+                <div class="splash-stat-num">11</div>
+                <div class="splash-stat-label">Sections</div>
+            </div>
+            <div class="splash-stat">
+                <div class="splash-stat-num">4</div>
+                <div class="splash-stat-label">Formats</div>
+            </div>
+        </div>
+        <button class="btn-primary" onclick="startGame()">Begin Practice ›</button>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="screen-quiz" class="hidden" style="display:flex; flex-direction:column; flex:1;">
+        <div class="hud">
+            <div class="hud-streak">
+                <span class="streak-flame">🔥</span>
+                <span class="streak-num" id="streak-num">0</span>
+            </div>
+            <div class="hud-section" id="hud-section">—</div>
+            <div class="hud-counter" id="hud-counter">0 / 0</div>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+
+        <div class="quiz-body" id="quiz-body">
+            <div class="q-tag" id="q-tag">Section</div>
+            <div class="q-instruction" id="q-instruction">Instruction</div>
+            <div class="q-text" id="q-text">Question</div>
+
+            <!-- Choice -->
+            <div id="choices-grid" class="choices-grid hidden"></div>
+
+            <!-- Two Group -->
+            <div id="two-group" class="two-group hidden">
+                <div class="group-panel">
+                    <div class="group-label">Group 1</div>
+                    <div class="group-btns" id="g1"></div>
+                </div>
+                <div class="group-panel">
+                    <div class="group-label">Group 2</div>
+                    <div class="group-btns" id="g2"></div>
+                </div>
+            </div>
+
+            <!-- Typing -->
+            <div id="typing-area" class="typing-area hidden">
+                <div class="hint-text" id="hint-display"></div>
+                <input type="text" class="type-input" id="type-input" placeholder="Type here…" autocomplete="off" autocorrect="off" spellcheck="false">
+                <div class="type-hint">Press Enter or tap Submit</div>
+                <button class="btn-submit" onclick="submitTyping()">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEEDBACK -->
+    <div id="feedback-panel" class="hidden"></div>
+
+    <!-- END -->
+    <div id="screen-end" class="hidden">
+        <div class="end-crown">👑</div>
+        <h1 class="end-title">Complete!</h1>
+        <div class="end-stats">
+            <div class="splash-stat">
+                <div class="end-stat-num" id="end-score" style="color: var(--emerald)">0</div>
+                <div class="end-stat-label">Correct</div>
+            </div>
+            <div class="splash-stat">
+                <div class="end-stat-num" id="end-streak" style="color: var(--gold)">0</div>
+                <div class="end-stat-label">Best Streak</div>
+            </div>
+            <div class="splash-stat">
+                <div class="end-stat-num" id="end-pct" style="color: var(--indigo)">0%</div>
+                <div class="end-stat-label">Accuracy</div>
+            </div>
+        </div>
+        <button class="btn-primary" onclick="startGame()">Play Again ›</button>
+    </div>
+
+</div>
+
+<script>
+const quizData = [
+    {
+        section: "Section 1", type: "two-group",
+        headline: "Underline the two words, one from each group, which are closest in meaning.",
+        questions: [
+            { g1: ["cool","scratch","claw"], g2: ["graze","knee","sore"], ans: ["scratch","graze"], exp: "Scratch and graze both mean a light surface mark on skin." },
+            { g1: ["calm","sea","cool"], g2: ["wind","still","waves"], ans: ["calm","still"], exp: "Both calm and still mean free from disturbance or movement." },
+            { g1: ["mind","real","imagine"], g2: ["eye","suppose","copy"], ans: ["imagine","suppose"], exp: "Both involve thinking something might be the case." },
+            { g1: ["test","proof","try"], g2: ["lies","tell","evidence"], ans: ["proof","evidence"], exp: "Proof and evidence are both used to verify facts." },
+            { g1: ["outside","private","fence"], g2: ["paint","inside","exterior"], ans: ["outside","exterior"], exp: "Both refer to the outer part of something." },
+            { g1: ["blend","cake","icing"], g2: ["divide","mix","fork"], ans: ["blend","mix"], exp: "Both mean to combine ingredients together." },
+            { g1: ["stale","processed","cooked"], g2: ["raw","old","fresh"], ans: ["stale","old"], exp: "Stale food is old and no longer fresh." },
+            { g1: ["rare","common","unusual"], g2: ["sense","real","ordinary"], ans: ["common","ordinary"], exp: "Both mean occurring frequently or regularly." },
+            { g1: ["long","thin","brief"], g2: ["high","angry","desire"], ans: ["long","desire"], exp: "To 'long' for something is to have a 'desire' for it." },
+            { g1: ["arrive","come","vanish"], g2: ["surface","emerge","disappear"], ans: ["vanish","disappear"], exp: "Both mean to cease to be visible." }
+        ]
+    },
+    {
+        section: "Section 2", type: "choice",
+        headline: "Underline the pair of words which are most similar in meaning.",
+        questions: [
+            { q: "Rush, hurry | brighten, dawn | celebrate, perform", ans: "Rush, hurry", exp: "To rush and to hurry both mean to move with great speed." },
+            { q: "Greed, hunger | number, numeral | below, above", ans: "number, numeral", exp: "Number and numeral both refer to symbols representing a value." },
+            { q: "Cat, mouse | dog, wolf | bear, pig", ans: "dog, wolf", exp: "Dogs and wolves are closely related canine species." },
+            { q: "How, why | in, on | by, near", ans: "by, near", exp: "Both by and near indicate being close to something." },
+            { q: "Hard, tough | rough, smooth | flimsy, rigid", ans: "Hard, tough", exp: "Hard and tough both describe high resistance to force." },
+            { q: "Aunt, grandchild | niece, father | brother, sister", ans: "brother, sister", exp: "Brother and sister are the only pair of same-generation siblings." },
+            { q: "Gather, scatter | launch, begin | veto, allow", ans: "launch, begin", exp: "To launch is to set something in motion — to begin it." },
+            { q: "Squander, save | firm, loose | entice, tempt", ans: "entice, tempt", exp: "Entice and tempt both mean to attract or lure someone." },
+            { q: "Join, separate | grace, charm | novel, unoriginal", ans: "grace, charm", exp: "Grace and charm are both pleasing personal qualities." },
+            { q: "Cease, begin | engrave, carve | mild, wild", ans: "engrave, carve", exp: "Engrave and carve both involve cutting designs into a surface." }
+        ]
+    },
+    {
+        section: "Section 3", type: "choice",
+        headline: "Underline the word in the brackets closest in meaning to the word in capitals.",
+        questions: [
+            { q: "PITIFUL", choices: ["deep","fanciful","insignificant","gleeful","serene"], ans: "insignificant", exp: "Pitiful can mean very small or insignificant — inspiring pity." },
+            { q: "MISFORTUNE", choices: ["tiresome","carefully","transfer","setback","boast"], ans: "setback", exp: "A misfortune is an unlucky event — a setback." },
+            { q: "FUTILE", choices: ["lush","assess","determined","timid","ineffective"], ans: "ineffective", exp: "Futile means producing no result — ineffective." },
+            { q: "WOE", choices: ["courage","triumph","boredom","civility","anguish"], ans: "anguish", exp: "Woe means deep suffering or anguish." },
+            { q: "PERPENDICULAR", choices: ["familiar","violet","upright","aspect","decline"], ans: "upright", exp: "Perpendicular means at right angles — vertical or upright." },
+            { q: "PECULIAR", choices: ["loyal","spectacular","curious","frantic","eruption"], ans: "curious", exp: "Peculiar means strange or curious — out of the ordinary." },
+            { q: "PARTICULARS", choices: ["role","resumption","details","senses","revolutions"], ans: "details", exp: "Particulars are specific details or facts." },
+            { q: "QUIRKY", choices: ["menace","unconventional","liable","agility","smirk"], ans: "unconventional", exp: "Quirky means pleasingly unusual — unconventional." },
+            { q: "NEUTRAL", choices: ["indifferent","navigation","drab","deduct","sift"], ans: "indifferent", exp: "Being neutral means being indifferent — not taking sides." },
+            { q: "ESTIMATE", choices: ["projection","quarrel","engagement","supple","deterioration"], ans: "projection", exp: "An estimate is a calculated projection or approximation." }
+        ]
+    },
+    {
+        section: "Section 4", type: "typing",
+        headline: "Complete the synonym of the word in capital.",
+        questions: [
+            { q: "POINTY", hint: "s h _ _ p", ans: "SHARP", exp: "A pointy object is sharp." },
+            { q: "FAST", hint: "h a s _ y", ans: "HASTY", exp: "Fast, rash movement is often described as hasty." },
+            { q: "LATE", hint: "d e l _ _ e d", ans: "DELAYED", exp: "Being late means your arrival has been delayed." },
+            { q: "HURT", hint: "i n _ _ r e", ans: "INJURE", exp: "To hurt someone is to injure them." },
+            { q: "DRAW", hint: "s k _ _ c h", ans: "SKETCH", exp: "To draw roughly is to sketch." },
+            { q: "COAT", hint: "j a _ _ e t", ans: "JACKET", exp: "A coat is a type of jacket." },
+            { q: "MAINTAIN", hint: "s u _ _ a i n", ans: "SUSTAIN", exp: "To maintain something is to sustain it." },
+            { q: "AVOID", hint: "e v _ d e", ans: "EVADE", exp: "To avoid is to evade." },
+            { q: "DESIRE", hint: "a s p _ r e", ans: "ASPIRE", exp: "To desire a goal is to aspire to it." },
+            { q: "GULLIBLE", hint: "n a _ v e", ans: "NAIVE", exp: "A gullible person is naive — easily deceived." }
+        ]
+    },
+    {
+        section: "Section 5", type: "choice",
+        headline: "Mark the word outside the bracket that has a similar meaning to the words in both sets of brackets.",
+        questions: [
+            { q: "(point, direct) (purpose, intention)", choices: ["goal","aim","motive","guide"], ans: "aim", exp: "You 'aim' a point, and your 'aim' is your purpose." },
+            { q: "(trench, drain) (abandon, dump)", choices: ["drop","gutter","ditch","leave"], ans: "ditch", exp: "A 'ditch' is a trench, and to 'ditch' something is to abandon it." },
+            { q: "(talent, ability) (present, offering)", choices: ["gift","bonus","skill","flair"], ans: "gift", exp: "A talent is a 'gift'; a present is also a 'gift'." },
+            { q: "(path, route) (hunt, pursue)", choices: ["way","chase","passage","track"], ans: "track", exp: "A track is a path; to track something is to pursue it." },
+            { q: "(law, code) (lead, reign)", choices: ["rule","govern","order","instruct"], ans: "rule", exp: "A 'rule' is a law, and to 'rule' is to lead." },
+            { q: "(assess, grade) (scratch, dent)", choices: ["judge","mark","rate","cut"], ans: "mark", exp: "To grade is to 'mark'; a scratch is a 'mark'." },
+            { q: "(people, tribe) (run, sprint)", choices: ["dash","nation","race","type"], ans: "race", exp: "A tribe is a 'race'; to run fast is to 'race'." },
+            { q: "(late, overdue) (after, following)", choices: ["delayed","next","detained","behind"], ans: "behind", exp: "Late means 'behind' schedule; following means 'behind' someone." },
+            { q: "(stone, boulder) (swing, sway)", choices: ["roll","rock","tilt","cobble"], ans: "rock", exp: "A stone is a 'rock'; to sway is to 'rock'." },
+            { q: "(bolt, fasten) (ringlet, curl)", choices: ["hair","seal","plait","lock"], ans: "lock", exp: "To fasten is to 'lock'; a curl of hair is a 'lock'." }
+        ]
+    },
+    {
+        section: "Section 6", type: "two-group",
+        headline: "Underline the two words, one from each group, which are opposite in meaning.",
+        questions: [
+            { g1: ["light","appear","view"], g2: ["scenery","glow","vanish"], ans: ["appear","vanish"], exp: "Appear and vanish are opposite — to come into view vs to disappear." },
+            { g1: ["type","sort","variety"], g2: ["assortment","routine","different"], ans: ["variety","routine"], exp: "Variety means change; routine means sameness — opposites." },
+            { g1: ["ready","easily","gladly"], g2: ["eager","unprepared","willingly"], ans: ["ready","unprepared"], exp: "Ready and unprepared are direct opposites." },
+            { g1: ["fee","jewel","treasured"], g2: ["rich","ignored","cheap"], ans: ["treasured","ignored"], exp: "Valued vs completely disregarded — opposites." },
+            { g1: ["brave","shy","ask"], g2: ["deny","hero","timid"], ans: ["brave","timid"], exp: "Brave means courageous; timid means fearful — opposites." },
+            { g1: ["rise","up","climb"], g2: ["high","low","down"], ans: ["up","down"], exp: "Up and down are opposite directions." },
+            { g1: ["rainy","dry","sunny"], g2: ["wet","cloudy","icy"], ans: ["dry","wet"], exp: "Dry and wet are opposites on the moisture scale." },
+            { g1: ["part","draw","paint"], g2: ["painting","frame","whole"], ans: ["part","whole"], exp: "A part is a piece; a whole is the complete thing — opposites." },
+            { g1: ["book","album","reserve"], g2: ["note","register","cancel"], ans: ["reserve","cancel"], exp: "To reserve is to save a place; to cancel is to remove it." },
+            { g1: ["perfect","entire","ideal"], g2: ["excellent","flawed","entire"], ans: ["perfect","flawed"], exp: "Perfect means without flaw; flawed means having defects." }
+        ]
+    },
+    {
+        section: "Section 7", type: "choice",
+        headline: "Underline the pair of words which are most opposite in meaning.",
+        questions: [
+            { q: "Clue, hint | contrite, sorry | easy, difficult", ans: "easy, difficult", exp: "Easy and difficult are opposites on the scale of effort required." },
+            { q: "Dive, plunge | delay, hasten | elude, dodge", ans: "delay, hasten", exp: "Delay means to slow down; hasten means to speed up — opposites." },
+            { q: "Forlorn, sad | former, previous | forget, remember", ans: "forget, remember", exp: "Forget and remember are opposites — losing vs retaining a memory." },
+            { q: "Hold, release | health, fitness | guess, estimate", ans: "Hold, release", exp: "Hold means to keep; release means to let go — clear opposites." },
+            { q: "Mix, blend | expose, hide | intend, mean", ans: "expose, hide", exp: "Expose means to reveal; hide means to conceal — opposites." },
+            { q: "Plead, entreat | mislay, find | permit, allow", ans: "mislay, find", exp: "Mislay means to lose; find means to locate — opposites." },
+            { q: "Predict, foretell | rest, inactivity | untidy, neat", ans: "untidy, neat", exp: "Untidy means messy; neat means tidy and organised — opposites." },
+            { q: "Flag, droop | mad, sane | marvel, wonder", ans: "mad, sane", exp: "Mad means irrational; sane means rational — opposites." },
+            { q: "Quarrel, agree | myth, fable | blind, unsighted", ans: "Quarrel, agree", exp: "Quarrel means to argue; agree means to reach accord — opposites." },
+            { q: "Couple, pair | din, noise | loiter, hurry", ans: "loiter, hurry", exp: "Loiter means to linger; hurry means to rush — opposites." }
+        ]
+    },
+    {
+        section: "Section 8", type: "choice",
+        headline: "Underline the word in the brackets, opposite in meaning to the word in capitals.",
+        questions: [
+            { q: "LEADER", choices: ["lazy","loose","deter","follower","dissuade"], ans: "follower", exp: "A follower is the opposite of a leader." },
+            { q: "CONDONE", choices: ["condemn","loose","keep","common","victory"], ans: "condemn", exp: "To condone is to accept; to condemn is to strongly disapprove." },
+            { q: "PROHIBIT", choices: ["allow","valley","victory","dissuade","narrow"], ans: "allow", exp: "Prohibit means to forbid; allow means to permit — opposites." },
+            { q: "OBEDIENT", choices: ["maintain","presence","extract","disobedient"], ans: "disobedient", exp: "The prefix dis- creates the opposite: disobedient." },
+            { q: "PRUDENT", choices: ["imprudent","calm","dense","shallow","encouraged"], ans: "imprudent", exp: "Prudent means wise/careful; imprudent means reckless." },
+            { q: "OMINOUS", choices: ["auspicious","fright","repulsive","deceitful","reaction"], ans: "auspicious", exp: "Ominous means threatening; auspicious means promising success." },
+            { q: "ABSTAIN", choices: ["frank","immigration","abundant","indulge","smart"], ans: "indulge", exp: "Abstain means to refrain; indulge means to enjoy freely." },
+            { q: "DISDAIN", choices: ["success","failure","admiration","aggressive","awkward"], ans: "admiration", exp: "Disdain means contempt; admiration means deep respect." },
+            { q: "WISDOM", choices: ["clear","silence","folly","maximum","find"], ans: "folly", exp: "Wisdom means good judgement; folly means foolishness." },
+            { q: "IMMENSE", choices: ["advance","selfish","success","tiny","narrow"], ans: "tiny", exp: "Immense means huge; tiny means very small — opposites." }
+        ]
+    },
+    {
+        section: "Section 9", type: "typing",
+        headline: "Complete the antonym of the word in capital.",
+        questions: [
+            { q: "IMPEDE", hint: "a s s i s t", ans: "ASSIST", exp: "Impede means to block; assist means to help — opposites." },
+            { q: "CALM", hint: "p a n i c", ans: "PANIC", exp: "Calm is the opposite of panic." },
+            { q: "BRIGHT", hint: "g l o o m y", ans: "GLOOMY", exp: "Bright and gloomy are opposites on the light scale." },
+            { q: "PEAK", hint: "t r o u g h", ans: "TROUGH", exp: "A peak is the highest point; a trough is the lowest." },
+            { q: "ROBUST", hint: "f r a g i l e", ans: "FRAGILE", exp: "Robust means strong; fragile means easily broken." },
+            { q: "COIL", hint: "u n r a v e l", ans: "UNRAVEL", exp: "To coil is to wind up; to unravel is to unwind." },
+            { q: "LYING", hint: "s t a n d i n g", ans: "STANDING", exp: "Lying (horizontal) is the opposite of standing (vertical)." },
+            { q: "PAST", hint: "f u t u r e", ans: "FUTURE", exp: "Past means what was; future means what will be." },
+            { q: "VICE", hint: "v i r t u e", ans: "VIRTUE", exp: "Vice is a bad habit; virtue is a good quality." },
+            { q: "DESTROY", hint: "c r e a t e", ans: "CREATE", exp: "Destroy means to break down; create means to build up." }
+        ]
+    },
+    {
+        section: "Section 10", type: "typing",
+        headline: "Find the word that is opposite in meaning and rhymes with the second word.",
+        questions: [
+            { q: "WRONG — rhymes with 'fight'", hint: "_ _ g h t", ans: "RIGHT", exp: "Right is opposite to wrong and rhymes with fight." },
+            { q: "SPEND — rhymes with 'brave'", hint: "_ a v e", ans: "SAVE", exp: "Save is opposite to spend and rhymes with brave." },
+            { q: "FIRM — rhymes with 'loft'", hint: "_ o f t", ans: "SOFT", exp: "Soft is opposite to firm and rhymes with loft." },
+            { q: "STRAIGHT — rhymes with 'heavy'", hint: "_ a v y", ans: "WAVY", exp: "Wavy is opposite to straight and rhymes with heavy." },
+            { q: "DULL — rhymes with 'tiny'", hint: "_ h i n y", ans: "SHINY", exp: "Shiny is opposite to dull and rhymes with tiny." },
+            { q: "LOWER — rhymes with 'graze'", hint: "_ a i s e", ans: "RAISE", exp: "Raise is opposite to lower and rhymes with graze." },
+            { q: "LOVE — rhymes with 'wait'", hint: "_ a t e", ans: "HATE", exp: "Hate is opposite to love and rhymes with wait." },
+            { q: "POLITE — rhymes with 'food'", hint: "_ u d e", ans: "RUDE", exp: "Rude is opposite to polite and rhymes with food." },
+            { q: "SLOW — rhymes with 'flick'", hint: "_ u i c k", ans: "QUICK", exp: "Quick is opposite to slow and rhymes with flick." },
+            { q: "LIE — rhymes with 'youth'", hint: "_ r u t h", ans: "TRUTH", exp: "Truth is opposite to lie and rhymes with youth." }
+        ]
+    },
+    {
+        section: "Section 11", type: "typing",
+        headline: "Find the word that is similar in meaning and rhymes with the second word.",
+        questions: [
+            { q: "HANDLE — rhymes with 'job'", hint: "_ n o b", ans: "KNOB", exp: "A knob is a handle and rhymes with job." },
+            { q: "WISH — rhymes with 'learn'", hint: "_ e a r n", ans: "YEARN", exp: "To yearn is to wish deeply, and it rhymes with learn." },
+            { q: "REPAIR — rhymes with 'tend'", hint: "_ e n d", ans: "MEND", exp: "To mend is to repair, and it rhymes with tend." },
+            { q: "UNUSUAL — rhymes with 'wear'", hint: "_ a r e", ans: "RARE", exp: "Rare means unusual and rhymes with wear." },
+            { q: "PERFECT — rhymes with 'real'", hint: "_ d e a l", ans: "IDEAL", exp: "Ideal means perfect and rhymes with real." },
+            { q: "COUNTERFEIT — rhymes with 'make'", hint: "_ a k e", ans: "FAKE", exp: "Fake means counterfeit and rhymes with make." },
+            { q: "CORRECT — rhymes with 'might'", hint: "_ i g h t", ans: "RIGHT", exp: "Right means correct and rhymes with might." },
+            { q: "CONCEAL — rhymes with 'side'", hint: "_ i d e", ans: "HIDE", exp: "To hide is to conceal and rhymes with side." },
+            { q: "POST — rhymes with 'frail'", hint: "_ a i l", ans: "MAIL", exp: "Mail is post and rhymes with frail." },
+            { q: "STICK — rhymes with 'flew'", hint: "_ l u e", ans: "GLUE", exp: "Glue sticks things together and rhymes with flew." }
+        ]
+    }
+];
+
+let allQ = [], curIdx = 0, score = 0, streak = 0, bestStreak = 0;
+let sel = { g1: null, g2: null };
+
+function shuffle(a) {
+    const b = [...a];
+    for (let i = b.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [b[i], b[j]] = [b[j], b[i]];
+    }
+    return b;
+}
+
+function startGame() {
+    allQ = [];
+    shuffle(quizData).forEach(sec => {
+        shuffle(sec.questions).forEach(q => {
+            allQ.push({ ...q, section: sec.section, type: sec.type, headline: sec.headline });
+        });
+    });
+    curIdx = 0; score = 0; streak = 0; bestStreak = 0;
+    document.getElementById('screen-splash').classList.add('hidden');
+    document.getElementById('screen-end').classList.add('hidden');
+    document.getElementById('feedback-panel').classList.add('hidden');
+    document.getElementById('screen-quiz').classList.remove('hidden');
+    showQ();
+}
+
+function showQ() {
+    const q = allQ[curIdx];
+    document.getElementById('hud-section').textContent = q.section;
+    document.getElementById('hud-counter').textContent = `${curIdx + 1} / ${allQ.length}`;
+    document.getElementById('streak-num').textContent = streak;
+    document.getElementById('progress-fill').style.width = `${(curIdx / allQ.length) * 100}%`;
+    document.getElementById('q-tag').textContent = q.section;
+    document.getElementById('q-instruction').textContent = q.headline;
+
+    ['choices-grid','two-group','typing-area'].forEach(id => document.getElementById(id).classList.add('hidden'));
+
+    if (q.type === 'choice') {
+        document.getElementById('q-text').textContent = q.q || '';
+        const grid = document.getElementById('choices-grid');
+        grid.innerHTML = '';
+        grid.classList.remove('hidden');
+        const opts = q.choices ? shuffle(q.choices) : shuffle(q.q.split(' | '));
+        opts.forEach(opt => {
+            const b = document.createElement('button');
+            b.className = 'choice-btn';
+            b.textContent = opt.trim();
+            b.onclick = () => check(opt.trim(), q.ans.trim(), q.exp);
+            grid.appendChild(b);
+        });
+    } else if (q.type === 'two-group') {
+        document.getElementById('q-text').textContent = '';
+        document.getElementById('two-group').classList.remove('hidden');
+        sel = { g1: null, g2: null };
+        renderGroup('g1', q.g1, 'g1', q);
+        renderGroup('g2', q.g2, 'g2', q);
+    } else if (q.type === 'typing') {
+        document.getElementById('q-text').textContent = q.q || '';
+        document.getElementById('typing-area').classList.remove('hidden');
+        document.getElementById('hint-display').textContent = q.hint || '';
+        const inp = document.getElementById('type-input');
+        inp.value = '';
+        setTimeout(() => inp.focus(), 100);
+    }
+}
+
+function renderGroup(elId, words, key, q) {
+    const box = document.getElementById(elId);
+    box.innerHTML = '';
+    words.forEach(w => {
+        const b = document.createElement('button');
+        b.className = 'group-btn';
+        b.textContent = w;
+        b.onclick = () => {
+            Array.from(box.children).forEach(x => x.classList.remove('selected'));
+            b.classList.add('selected');
+            sel[key] = w;
+            if (sel.g1 && sel.g2) {
+                const ans = q.ans;
+                const match = (sel.g1 === ans[0] && sel.g2 === ans[1]) || (sel.g1 === ans[1] && sel.g2 === ans[0]);
+                check(match ? '__MATCH__' : '__WRONG__', '__MATCH__', q.exp, ans.join(' & '));
+            }
+        };
+        box.appendChild(b);
+    });
+}
+
+function submitTyping() {
+    const val = document.getElementById('type-input').value.trim().toUpperCase();
+    const q = allQ[curIdx];
+    check(val, q.ans.toUpperCase(), q.exp);
+}
+
+document.getElementById('type-input').addEventListener('keypress', e => {
+    if (e.key === 'Enter') submitTyping();
+});
+
+function check(user, correct, exp, correctLabel) {
+    const isOk = user === correct;
+    if (isOk) { streak++; score++; if (streak > bestStreak) bestStreak = streak; }
+    else streak = 0;
+
+    const q = allQ[curIdx];
+    const displayCorrect = correctLabel || (q.type === 'two-group' ? q.ans.join(' & ') : q.ans);
+
+    const panel = document.getElementById('feedback-panel');
+    panel.className = isOk ? 'correct' : 'wrong';
+    panel.classList.remove('hidden');
+    panel.innerHTML = `
+        <div class="fb-badge ${isOk ? 'correct' : 'wrong'}">${isOk ? '✓' : '✗'}</div>
+        <div class="fb-verdict ${isOk ? 'correct' : 'wrong'}">${isOk ? 'Correct!' : 'Not quite'}</div>
+        ${!isOk ? `<div class="fb-correct-answer">The answer was</div><div class="fb-answer-word">${displayCorrect}</div>` : ''}
+        <p class="fb-exp">${exp}</p>
+        <button class="btn-continue" onclick="nextQ()">Continue →</button>
+    `;
+
+    if (isOk) burst();
+    document.getElementById('streak-num').textContent = streak;
+}
+
+function nextQ() {
+    document.getElementById('feedback-panel').classList.add('hidden');
+    curIdx++;
+    if (curIdx < allQ.length) showQ();
+    else endGame();
+}
+
+function endGame() {
+    document.getElementById('screen-quiz').classList.add('hidden');
+    document.getElementById('screen-end').classList.remove('hidden');
+    const pct = Math.round((score / allQ.length) * 100);
+    document.getElementById('end-score').textContent = score;
+    document.getElementById('end-streak').textContent = bestStreak;
+    document.getElementById('end-pct').textContent = pct + '%';
+    launchConfetti();
+}
+
+function burst() {
+    const panel = document.getElementById('feedback-panel');
+    const colors = ['#c9973a','#2d6b4e','#3a3580','#a33030','#d4ede1'];
+    for (let i = 0; i < 24; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = 6 + Math.random() * 8;
+        p.style.cssText = `
+            width:${size}px;height:${size}px;
+            background:${colors[Math.floor(Math.random()*colors.length)]};
+            left:50%;top:40%;
+            --px:${(Math.random()-0.5)*300}px;
+            --py:${(Math.random()-0.5)*300}px;
+        `;
+        panel.appendChild(p);
+        setTimeout(() => p.remove(), 700);
+    }
+}
+
+function launchConfetti() {
+    const shell = document.querySelector('.shell');
+    const colors = ['#c9973a','#2d6b4e','#3a3580','#a33030','#faf8f4','#d4ede1'];
+    for (let i = 0; i < 60; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        const size = 8 + Math.random() * 10;
+        c.style.cssText = `
+            width:${size}px;height:${size}px;
+            background:${colors[Math.floor(Math.random()*colors.length)]};
+            border-radius:${Math.random() > 0.5 ? '50%' : '2px'};
+            left:${Math.random()*100}%;
+            top:0;
+            --dur:${1 + Math.random()*1.2}s;
+            --delay:${Math.random()*0.8}s;
+            --dx:${(Math.random()-0.5)*120}px;
+            --rot:${Math.random()*720}deg;
+        `;
+        shell.appendChild(c);
+        setTimeout(() => c.remove(), 2200);
+    }
+}
+</script>
+</body>
+</html>
